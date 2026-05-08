@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPS ARENA — Rock Paper Scissors</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Particle Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Scanline overlay -->
+  <div class="scanlines"></div>
+
+  <!-- Main App -->
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">RPS ARENA</span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <div class="header-status">
+        <span class="status-dot"></span>
+        <span class="status-text">ONLINE</span>
+      </div>
+    </header>
+
+    <!-- Mode Selector -->
+    <section class="mode-section">
+      <div class="section-label">// SELECT MODE</div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="classic">CLASSIC</button>
+        <button class="mode-tab" data-mode="best3">BEST OF 3</button>
+        <button class="mode-tab" data-mode="best5">BEST OF 5</button>
+      </div>
+      <div class="difficulty-tabs">
+        <span class="diff-label">AI:</span>
+        <button class="diff-tab active" data-diff="easy">EASY</button>
+        <button class="diff-tab" data-diff="medium">MEDIUM</button>
+        <button class="diff-tab" data-diff="hard">HARD</button>
+      </div>
+    </section>
+
+    <!-- Mode Info Banner -->
+    <div class="mode-banner" id="modeBanner">
+      <span id="modeBannerText">∞ ROUNDS — PLAY UNTIL YOU STOP</span>
+    </div>
+
+    <!-- Scoreboard -->
+    <section class="scoreboard">
+      <div class="score-card player-score-card">
+        <div class="score-label">YOU</div>
+        <div class="score-value" id="playerScore">00</div>
+        <div class="score-sub" id="playerStreak">STREAK: 0</div>
+      </div>
+
+      <div class="score-center">
+        <div class="score-vs">VS</div>
+        <div class="draw-count">DRAWS: <span id="drawCount">0</span></div>
+        <div class="round-info" id="roundInfo">ROUND 1</div>
+      </div>
+
+      <div class="score-card cpu-score-card">
+        <div class="score-label">CPU</div>
+        <div class="score-value" id="cpuScore">00</div>
+        <div class="score-sub" id="cpuStreak">STREAK: 0</div>
+      </div>
+    </section>
+
+    <!-- Battle Arena -->
+    <section class="arena">
+      <!-- Player Side -->
+      <div class="arena-side player-side">
+        <div class="arena-label">PLAYER</div>
+        <div class="choice-display" id="playerDisplay">
+          <div class="choice-icon idle-icon">?</div>
+        </div>
+      </div>
+
+      <!-- Result Center -->
+      <div class="arena-center">
+        <div class="result-badge" id="resultBadge">
+          <span id="resultText">CHOOSE</span>
+        </div>
+        <div class="versus-divider">
+          <div class="divider-line"></div>
+          <div class="divider-bolt">⚡</div>
+          <div class="divider-line"></div>
+        </div>
+      </div>
+
+      <!-- CPU Side -->
+      <div class="arena-side cpu-side">
+        <div class="arena-label">CPU</div>
+        <div class="choice-display" id="cpuDisplay">
+          <div class="choice-icon idle-icon">?</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weapon Selection -->
+    <section class="weapons">
+      <div class="section-label">// YOUR MOVE</div>
+      <div class="weapon-grid">
+        <button class="weapon-btn" data-choice="rock" id="btn-rock">
+          <div class="weapon-glow"></div>
+          <div class="weapon-emoji">🪨</div>
+          <div class="weapon-name">ROCK</div>
+          <div class="weapon-hint">Crushes Scissors</div>
+        </button>
+        <button class="weapon-btn" data-choice="paper" id="btn-paper">
+          <div class="weapon-glow"></div>
+          <div class="weapon-emoji">📄</div>
+          <div class="weapon-name">PAPER</div>
+          <div class="weapon-hint">Covers Rock</div>
+        </button>
+        <button class="weapon-btn" data-choice="scissors" id="btn-scissors">
+          <div class="weapon-glow"></div>
+          <div class="weapon-emoji">✂️</div>
+          <div class="weapon-name">SCISSORS</div>
+          <div class="weapon-hint">Cuts Paper</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Achievements Bar -->
+    <section class="achievements-bar" id="achievementsBar">
+      <div class="section-label">// ACHIEVEMENTS</div>
+      <div class="badges-row" id="badgesRow">
+        <div class="badge locked" id="badge-streak5" data-title="HOT STREAK" data-desc="Win 5 in a row">
+          <div class="badge-icon">🔥</div>
+          <div class="badge-label">HOT STREAK</div>
+        </div>
+        <div class="badge locked" id="badge-undefeated" data-title="UNDEFEATED" data-desc="Win a round without losing">
+          <div class="badge-icon">🛡️</div>
+          <div class="badge-label">UNDEFEATED</div>
+        </div>
+        <div class="badge locked" id="badge-champion" data-title="CHAMPION" data-desc="Win 10 total games">
+          <div class="badge-icon">👑</div>
+          <div class="badge-label">CHAMPION</div>
+        </div>
+        <div class="badge locked" id="badge-obsessed" data-title="OBSESSED" data-desc="Play 20 rounds">
+          <div class="badge-icon">⚡</div>
+          <div class="badge-label">OBSESSED</div>
+        </div>
+        <div class="badge locked" id="badge-comeback" data-title="COMEBACK" data-desc="Win after being down 3">
+          <div class="badge-icon">🔄</div>
+          <div class="badge-label">COMEBACK</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics Dashboard -->
+    <section class="stats-section">
+      <div class="section-label">// STATISTICS</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statWinPct">0%</div>
+          <div class="stat-label">WIN RATE</div>
+          <div class="stat-bar"><div class="stat-fill" id="winBar"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">ROUNDS PLAYED</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statFave">—</div>
+          <div class="stat-label">FAVE MOVE</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statMaxStreak">0</div>
+          <div class="stat-label">BEST STREAK</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Match History -->
+    <section class="history-section">
+      <div class="section-label">// MATCH HISTORY <span class="history-clear" id="clearHistory">CLEAR</span></div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No matches yet. Make your move!</div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="ctrl-btn reset-btn" id="resetBtn">↺ RESET GAME</button>
+      <button class="ctrl-btn stats-btn" id="toggleStats">📊 STATS</button>
+    </div>
+
+  </div>
+
+  <!-- Achievement Toast -->
+  <div class="achievement-toast" id="achievementToast">
+    <div class="toast-icon" id="toastIcon">🏆</div>
+    <div class="toast-content">
+      <div class="toast-title">ACHIEVEMENT UNLOCKED</div>
+      <div class="toast-name" id="toastName">Champion</div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-badge" id="modalBadge">🏆</div>
+      <div class="modal-title" id="modalTitle">VICTORY!</div>
+      <div class="modal-sub" id="modalSub">You won the match</div>
+      <div class="modal-scores">
+        <div class="modal-score-item">
+          <span class="modal-score-label">YOU</span>
+          <span class="modal-score-val" id="modalPlayerScore">0</span>
+        </div>
+        <div class="modal-score-sep">:</div>
+        <div class="modal-score-item">
+          <span class="modal-score-label">CPU</span>
+          <span class="modal-score-val" id="modalCpuScore">0</span>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="modal-btn primary" id="modalReplay">PLAY AGAIN</button>
+        <button class="modal-btn secondary" id="modalMenu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
